@@ -11,6 +11,7 @@ namespace Ling.RemoteServices.Generators;
 [DebuggerDisplay("Length = {Length}, IndentLevel = {IndentLevel}")]
 internal sealed class CodeBuilder
 {
+    private const string NewLine = "\r\n";
     private int _indentLevel;
     private bool _newLine;
     private readonly StringBuilder _sb;
@@ -200,7 +201,8 @@ internal sealed class CodeBuilder
             throw new ArgumentNullException(nameof(text));
         }
         EnsureIndent();
-        _sb.AppendLine(text);
+        _sb.Append(text);
+        _sb.Append(NewLine);
         _newLine = true;
         return this;
     }
@@ -211,7 +213,7 @@ internal sealed class CodeBuilder
     /// <returns>The same instance for chaining.</returns>
     public CodeBuilder AppendLine()
     {
-        _sb.AppendLine();
+        _sb.Append(NewLine);
         _newLine = true;
         return this;
     }
@@ -287,7 +289,7 @@ internal sealed class CodeBuilder
     /// <returns>The code text.</returns>
     public override string ToString()
     {
-        return _sb.ToString();
+        return NormalizeLineEndings(_sb.ToString());
     }
 
     /// <summary>
@@ -303,8 +305,11 @@ internal sealed class CodeBuilder
                 $"Cannot create source text while {_indentLevel} indentation scope(s) remain open.");
         }
 
-        return SourceText.From(_sb.ToString(), Encoding.UTF8);
+        return SourceText.From(NormalizeLineEndings(_sb.ToString()), Encoding.UTF8);
     }
+
+    private static string NormalizeLineEndings(string value)
+        => value.Replace("\r\n", "\n").Replace("\r", "\n").Replace("\n", NewLine);
 
     /// <summary>
     /// Ensures current line has leading indent.
